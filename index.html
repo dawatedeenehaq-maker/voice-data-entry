@@ -135,24 +135,34 @@ document.getElementById('status').innerText='তথ্য সাজানো হ
 }
 
 function submitData(){
-const data={};
-fields.forEach(([key])=>data[key]=document.getElementById(key).value.trim());
-if(!data.name){alert('নাম দেওয়া প্রয়োজন।');return;}
-document.getElementById('status').innerText='জমা হচ্ছে...';
+  const data = {};
+  fields.forEach(([key]) => {
+    data[key] = document.getElementById(key).value.trim();
+  });
 
-fetch(SCRIPT_URL,{
-method:'POST',
-headers:{'Content-Type':'text/plain;charset=utf-8'},
-body:JSON.stringify(data),
-redirect:'follow'
-})
-.then(r=>r.text())
-.then(msg=>{
-document.getElementById('status').innerText='জমা সম্পন্ন: '+msg;
-})
-.catch(err=>{
-document.getElementById('status').innerText='সমস্যা: '+err.message;
-});
+  if (!data.name) {
+    alert('নাম দেওয়া প্রয়োজন।');
+    return;
+  }
+
+  document.getElementById('status').innerText = 'জমা হচ্ছে...';
+
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {
+      'Content-Type': 'text/plain;charset=utf-8'
+    },
+    body: JSON.stringify(data)
+  })
+  .then(() => {
+    document.getElementById('status').innerText =
+      'অনুরোধ পাঠানো হয়েছে। Google Sheet-এ যাচাই করুন।';
+  })
+  .catch(err => {
+    document.getElementById('status').innerText =
+      'সমস্যা: ' + err.message;
+  });
 }
 </script>
 </body>
