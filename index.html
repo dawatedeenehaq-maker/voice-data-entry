@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ভয়েস ডাটা এন্ট্রি</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f5f9;padding:18px}
+.container{max-width:650px;margin:auto;background:white;padding:20px;border-radius:12px}
+h2{text-align:center}
+label{display:block;margin-top:12px;font-weight:bold}
+input,textarea{width:100%;box-sizing:border-box;padding:11px;margin-top:5px;border:1px solid #ccc;border-radius:6px;font-size:16px}
+textarea{min-height:100px}
+button{padding:12px;margin-top:12px;border:0;border-radius:6px;background:#1769d2;color:white;font-size:16px;cursor:pointer}
+.voice{background:#d62828}
+#status{margin-top:15px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>ভয়েস ডাটা এন্ট্রি</h2>
+
+<button class="voice" onclick="startVoice()">🎙️ কথা বলা শুরু</button>
+<button onclick="stopVoice()">কথা বলা বন্ধ</button>
+
+<label>কথায় পাওয়া তথ্য</label>
+<textarea id="voiceText" placeholder="এখানে তোমার কথা লেখা হবে"></textarea>
+
+<button onclick="parseVoice()">তথ্য সাজাও</button>
+
+<div id="fields"></div>
+
+<button onclick="submitData()">Google Sheet-এ জমা দাও</button>
+<p id="status"></p>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuTbhSJt961ok0xYb0pEcN1NVoFPJwlnaYZbmAyV4hKjWaBhvjClYjggfaHxjf3IUe6w/exec";
+
+const fields = [
+['name','নাম'],
+['mobile','মোবাইল'],
+['altMobile','সদস্যদের মোবাইল'],
+['father','পিতার নাম'],
+['husband','স্বামীর নাম'],
+['age','বয়স'],
+['occupation','পেশা'],
+['permanentAddress','স্থায়ী ঠিকানা'],
+['currentAddress','বর্তমান ঠিকানা'],
+['reference','মাধ্যম ও মোবাইল নাম্বার'],
+['fee','বাৎসরিক ফি']
+];
+
+document.getElementById('fields').innerHTML = fields.map(([key,label]) =>
+`<label>${label}</label><input id="${key}" placeholder="${label}">`
+).join('');
+
+let recognition;
+
+function startVoice(){
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!Speech){alert('Chrome-এ Voice Recognition পাওয়া যাচ্ছে না।');return;}
+if(!recognition){
+recognition = new Speech();
+recognition.lang = 'bn-BD';
+recognition.continuous = true;
+recognition.interimResults = true;
+recognition.onresult = e => {
+let text = '';
+for(let i=e.resultIndex;i<e.results.length;i++){
+text += e.results[i][0].transcript + ' ';
+}
+document.getElementById('voiceText').value += text;
+};
+recognition.onerror = e => {
+document.getElementById('status').innerText = 'সমস্যা: '+e.error;
+};
+recognition.onend = () => {
+document.getElementById('status').innerText = 'শোনা বন্ধ হয়েছে।';
+};
+}
+try{
+recognition.start();
+document.getElementById('status').innerText = 'শুনছি...';
+}catch(e){alert(e.message);}
+}
+
+function stopVoice(){
+if(recognition) recognition.stop();
+}
+
+function parseVoice(){
+const text = document.getElementById('voiceText').value;
+const aliases = fields.map(([key,label])=>({key,label})).sort((a,b)=>b.label.length-a.label.length);
+const escaped = aliases.map(x=>x.label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+const regex = new RegExp(escaped.join('|'),'g');
+const matches = [...text.matchAll(regex)];
+if(!matches.length){alert('তথ্যের নামগুলো বলে আবার চেষ্টা করো।');return;}
+matches.forEach((m,i)=>{
+const start=m.index+m[0].length;
+const end=i+1<matches.length?matches[i+1].index:text.length;
+const item=aliases.find(x=>x.label===m[0]);
+const value=text.slice(start,end).replace(/^[\s:：,।-]+|[\s,।-]+$/g,'');
+document.getElementById(item.key).value=value;
+});
+document.getElementById('status').innerText='তথ্য সাজানো হয়েছে। যাচাই করো।';
+}
+
+function submitData(){
+const data={};
+fields.forEach(([key])=>data[key]=document.getElementById(key).value.trim());
+if(!data.name){alert('নাম দেওয়া প্রয়োজন।');return;}
+document.getElementById('status').innerText='জমা হচ্ছে...';
+
+fetch(SCRIPT_URL,{
+method:'POST',
+headers:{'Content-Type':'text/plain;charset=utf-8'},
+body:JSON.stringify(data),
+redirect:'follow'
+})
+.then(r=>r.text())
+.then(msg=>{
+document.getElementById('status').innerText='জমা সম্পন্ন: '+msg;
+})
+.catch(err=>{
+document.getElementById('status').innerText='সমস্যা: '+err.message;
+});
+}
+</script>
+</body>
+</html>
