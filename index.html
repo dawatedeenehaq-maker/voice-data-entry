@@ -93,18 +93,44 @@ if(recognition) recognition.stop();
 
 function parseVoice(){
 const text = document.getElementById('voiceText').value;
-const aliases = fields.map(([key,label])=>({key,label})).sort((a,b)=>b.label.length-a.label.length);
-const escaped = aliases.map(x=>x.label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-const regex = new RegExp(escaped.join('|'),'g');
+
+const aliases = [
+{key:'name', names:['নাম']},
+{key:'mobile', names:['মোবাইল']},
+{key:'altMobile', names:['সদস্যদের মোবাইল']},
+{key:'father', names:['পিতার নাম']},
+{key:'husband', names:['স্বামীর নাম']},
+{key:'age', names:['বয়স','বয়স','বয়স কত']},
+{key:'occupation', names:['পেশা']},
+{key:'permanentAddress', names:['স্থায়ী ঠিকানা','স্থায়ী ঠিকানা']},
+{key:'currentAddress', names:['বর্তমান ঠিকানা']},
+{key:'reference', names:['মাধ্যম ও মোবাইল নাম্বার']},
+{key:'fee', names:['বাৎসরিক ফি']}
+];
+
+const patterns = aliases.flatMap(item =>
+item.names.map(name => ({key:item.key,name}))
+).sort((a,b)=>b.name.length-a.name.length);
+
+const regex = new RegExp(patterns.map(x =>
+x.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+).join('|'),'g');
+
 const matches = [...text.matchAll(regex)];
-if(!matches.length){alert('তথ্যের নামগুলো বলে আবার চেষ্টা করো।');return;}
+
+if(!matches.length){
+alert('তথ্যের নামগুলো বলে আবার চেষ্টা করো।');
+return;
+}
+
 matches.forEach((m,i)=>{
 const start=m.index+m[0].length;
 const end=i+1<matches.length?matches[i+1].index:text.length;
-const item=aliases.find(x=>x.label===m[0]);
 const value=text.slice(start,end).replace(/^[\s:：,।-]+|[\s,।-]+$/g,'');
+const item=patterns.find(x=>x.name===m[0]);
 document.getElementById(item.key).value=value;
 });
+
 document.getElementById('status').innerText='তথ্য সাজানো হয়েছে। যাচাই করো।';
 }
 
