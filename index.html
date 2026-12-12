@@ -68,9 +68,11 @@ recognition.interimResults = true;
 recognition.onresult = e => {
 let text = '';
 for(let i=e.resultIndex;i<e.results.length;i++){
+if(e.results[i].isFinal){
 text += e.results[i][0].transcript + ' ';
 }
-document.getElementById('voiceText').value += text;
+}
+document.getElementById('voiceText').value = text;
 };
 recognition.onerror = e => {
 document.getElementById('status').innerText = 'সমস্যা: '+e.error;
