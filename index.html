@@ -56,7 +56,7 @@ document.getElementById('fields').innerHTML = fields.map(([key,label]) =>
 ).join('');
 
 let recognition;
-
+let savedVoiceText = '';
 function startVoice(){
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 if(!Speech){alert('Chrome-এ Voice Recognition পাওয়া যাচ্ছে না।');return;}
@@ -66,75 +66,82 @@ recognition.lang = 'bn-BD';
 recognition.continuous = true;
 recognition.interimResults = true;
 recognition.onresult = e => {
-let text = '';
-for(let i=e.resultIndex;i<e.results.length;i++){
-if(e.results[i].isFinal){
-text += e.results[i][0].transcript + ' ';
-}
-}
-document.getElementById('voiceText').value = text;
+  let currentText = '';
+
+  for (let i = 0; i < e.results.length; i++) {
+    currentText += e.results[i][0].transcript + ' ';
+  }
+
+  document.getElementById('voiceText').value =
+    (savedVoiceText + ' ' + currentText).trim();
 };
+
 recognition.onerror = e => {
-document.getElementById('status').innerText = 'সমস্যা: '+e.error;
+  document.getElementById('status').innerText = 'সমস্যা: ' + e.error;
 };
+
 recognition.onend = () => {
-document.getElementById('status').innerText = 'শোনা বন্ধ হয়েছে।';
+  savedVoiceText = document.getElementById('voiceText').value;
+  document.getElementById('status').innerText = 'শোনা বন্ধ হয়েছে।';
 };
 }
-try{
-recognition.start();
-document.getElementById('status').innerText = 'শুনছি...';
-}catch(e){alert(e.message);}
+
+try {
+  recognition.start();
+  document.getElementById('status').innerText = 'শুনছি...';
+} catch(e) {
+  alert(e.message);
+}
 }
 
-function stopVoice(){
-if(recognition) recognition.stop();
+function stopVoice() {
+  if (recognition) recognition.stop();
 }
 
-function parseVoice(){
-const text = document.getElementById('voiceText').value;
+function parseVoice() {
+  const text = document.getElementById('voiceText').value;
 
-const aliases = [
-{key:'name', names:['নাম']},
-{key:'mobile', names:['মোবাইল']},
-{key:'altMobile', names:['সদস্যদের মোবাইল']},
-{key:'father', names:['পিতার নাম']},
-{key:'husband', names:['স্বামীর নাম']},
-{key:'age', names:['বয়স','বয়স','বয়স কত']},
-{key:'occupation', names:['পেশা']},
-{key:'permanentAddress', names:['স্থায়ী ঠিকানা','স্থায়ী ঠিকানা']},
-{key:'currentAddress', names:['বর্তমান ঠিকানা']},
-{key:'reference', names:['মাধ্যম ও মোবাইল নাম্বার']},
-{key:'fee', names:['বাৎসরিক ফি']}
-];
+  const aliases = [
+    {key:'name', names:['নাম']},
+    {key:'mobile', names:['মোবাইল']},
+    {key:'altMobile', names:['সদস্যদের মোবাইল']},
+    {key:'father', names:['পিতার নাম']},
+    {key:'husband', names:['স্বামীর নাম']},
+    {key:'age', names:['বয়স','বয়স','বয়স কত']},
+    {key:'occupation', names:['পেশা']},
+    {key:'permanentAddress', names:['স্থায়ী ঠিকানা','স্থায়ী ঠিকানা']},
+    {key:'currentAddress', names:['বর্তমান ঠিকানা']},
+    {key:'reference', names:['মাধ্যম ও মোবাইল নাম্বার']},
+    {key:'fee', names:['বাৎসরিক ফি']}
+  ];
 
-const patterns = aliases.flatMap(item =>
-item.names.map(name => ({key:item.key,name}))
-).sort((a,b)=>b.name.length-a.name.length);
+  const patterns = aliases.flatMap(item =>
+    item.names.map(name => ({key:item.key,name}))
+  ).sort((a,b) => b.name.length-a.name.length);
 
-const regex = new RegExp(patterns.map(x =>
-x.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
-).join('|'),'g');
+  const regex = new RegExp(patterns.map(x =>
+    x.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+  ).join('|'),'g');
 
-const matches = [...text.matchAll(regex)];
+  const matches = [...text.matchAll(regex)];
 
-if(!matches.length){
-alert('তথ্যের নামগুলো বলে আবার চেষ্টা করো।');
-return;
+  if (!matches.length) {
+    alert('তথ্যের নামগুলো বলে আবার চেষ্টা করো।');
+    return;
+  }
+
+  matches.forEach((m,i) => {
+    const start = m.index + m[0].length;
+    const end = i+1 < matches.length ? matches[i+1].index : text.length;
+    const value = text.slice(start,end).replace(/^[\s:：,।-]+|[\s,।-]+$/g,'');
+    const item = patterns.find(x => x.name === m[0]);
+    document.getElementById(item.key).value = value;
+  });
+
+  document.getElementById('status').innerText = 'তথ্য সাজানো হয়েছে। যাচাই করো।';
 }
 
-matches.forEach((m,i)=>{
-const start=m.index+m[0].length;
-const end=i+1<matches.length?matches[i+1].index:text.length;
-const value=text.slice(start,end).replace(/^[\s:：,।-]+|[\s,।-]+$/g,'');
-const item=patterns.find(x=>x.name===m[0]);
-document.getElementById(item.key).value=value;
-});
-
-document.getElementById('status').innerText='তথ্য সাজানো হয়েছে। যাচাই করো।';
-}
-
-function submitData(){
+function submitData() {
   const data = {};
   fields.forEach(([key]) => {
     data[key] = document.getElementById(key).value.trim();
