@@ -4,20 +4,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ভয়েস ডাটা এন্ট্রি</title>
+
 <style>
-body{font-family:Arial,sans-serif;background:#f3f5f9;padding:18px}
-.container{max-width:650px;margin:auto;background:white;padding:20px;border-radius:12px}
-h2{text-align:center}
-label{display:block;margin-top:12px;font-weight:bold}
-input,textarea{width:100%;box-sizing:border-box;padding:11px;margin-top:5px;border:1px solid #ccc;border-radius:6px;font-size:16px}
-textarea{min-height:100px}
-button{padding:12px;margin-top:12px;border:0;border-radius:6px;background:#1769d2;color:white;font-size:16px;cursor:pointer}
-.voice{background:#d62828}
-#status{margin-top:15px;font-weight:bold}
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5f9;
+  padding: 18px;
+}
+.container {
+  max-width: 650px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+h2 { text-align: center; }
+label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+}
+input, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
+textarea { min-height: 120px; }
+button {
+  padding: 12px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #1769d2;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+.voice { background: #d62828; }
+#status {
+  margin-top: 15px;
+  font-weight: bold;
+}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <h2>ভয়েস ডাটা এন্ট্রি</h2>
 
 <button class="voice" onclick="startVoice()">🎙️ কথা বলা শুরু</button>
@@ -31,110 +68,206 @@ button{padding:12px;margin-top:12px;border:0;border-radius:6px;background:#1769d
 <div id="fields"></div>
 
 <button onclick="submitData()">Google Sheet-এ জমা দাও</button>
+
 <p id="status"></p>
 </div>
 
 <script>
+
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuTbhSJt961ok0xYb0pEcN1NVoFPJwlnaYZbmAyV4hKjWaBhvjClYjggfaHxjf3IUe6w/exec";
 
 const fields = [
-['name','নাম'],
-['mobile','মোবাইল'],
-['altMobile','সদস্যদের মোবাইল'],
-['father','পিতার নাম'],
-['husband','স্বামীর নাম'],
-['age','বয়স'],
-['occupation','পেশা'],
-['permanentAddress','স্থায়ী ঠিকানা'],
-['currentAddress','বর্তমান ঠিকানা'],
-['reference','মাধ্যম ও মোবাইল নাম্বার'],
-['fee','বাৎসরিক ফি']
+  ['name','নাম'],
+  ['mobile','মোবাইল'],
+  ['altMobile','সদস্যদের মোবাইল'],
+  ['father','পিতার নাম'],
+  ['husband','স্বামীর নাম'],
+  ['age','বয়স'],
+  ['occupation','পেশা'],
+  ['permanentAddress','স্থায়ী ঠিকানা'],
+  ['currentAddress','বর্তমান ঠিকানা'],
+  ['reference','মাধ্যম ও মোবাইল নাম্বার'],
+  ['fee','বাৎসরিক ফি']
 ];
 
-document.getElementById('fields').innerHTML = fields.map(([key,label]) =>
-`<label>${label}</label><input id="${key}" placeholder="${label}">`
+document.getElementById('fields').innerHTML =
+fields.map(([key,label]) =>
+  `<label>${label}</label><input id="${key}" placeholder="${label}">`
 ).join('');
 
-let recognition;
-let savedVoiceText = '';
-function startVoice(){
-const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-if(!Speech){alert('Chrome-এ Voice Recognition পাওয়া যাচ্ছে না।');return;}
-if(!recognition){
-recognition = new Speech();
-recognition.lang = 'bn-BD';
-recognition.continuous = true;
-recognition.interimResults = true;
+
+// ===============================
+// সংখ্যা ও মুহাম্মদ ঠিক করার ফাংশন
+// ===============================
+
 function normalizeVoiceText(text) {
+
+  // বাংলা ডিজিটকে ইংরেজি ডিজিট
+  text = text.replace(/[০-৯]/g, d =>
+    '০১২৩৪৫৬৭৮৯'.indexOf(d)
+  );
+
+  // মুহাম্মদের বিভিন্ন বানান ঠিক করা
+  text = text.replace(
+    /মোহাম্মদ|মুহাম্মাদ|মুহাম্মদ|মোহাম্মাদ|মহম্মদ|muhammad|mohammad|mohammed/gi,
+    'মুহাম্মদ'
+  );
+
   const numbers = {
-    'zero':'0', 'জিরো':'0', 'শূন্য':'0',
-    'one':'1', 'ওয়ান':'1', 'এক':'1',
+    'zero':'0', 'oh':'0', 'জিরো':'0', 'শূন্য':'0',
+
+    'one':'1', 'ওয়ান':'1', 'ওয়ান':'1', 'এক':'1',
     'two':'2', 'টু':'2', 'দুই':'2',
     'three':'3', 'থ্রি':'3', 'তিন':'3',
-    'four':'4', 'ফোর':'4', 'চার':'4', 'char':'4',
-    'five':'5', 'ফাইভ':'5', 'পাঁচ':'5', 'পাচ':'5', 'পঞ্চাশ':'50', 'ponchash':'50',
+    'four':'4', 'ফোর':'4', 'চার':'4',
+    'five':'5', 'ফাইভ':'5', 'পাঁচ':'5', 'পাচ':'5',
     'six':'6', 'সিক্স':'6', 'ছয়':'6', 'ছয়':'6',
     'seven':'7', 'সেভেন':'7', 'সাত':'7',
     'eight':'8', 'এইট':'8', 'আট':'8',
     'nine':'9', 'নাইন':'9', 'নয়':'9', 'নয়':'9',
+
     'ten':'10', 'দশ':'10',
     'twenty':'20', 'বিশ':'20',
     'thirty':'30', 'ত্রিশ':'30',
     'forty':'40', 'চল্লিশ':'40',
-    'fifty':'50',
+    'fifty':'50', 'পঞ্চাশ':'50', 'ponchash':'50',
     'sixty':'60', 'ষাট':'60', 'শাট':'60', 'shat':'60',
     'seventy':'70', 'সত্তর':'70',
     'eighty':'80', 'আশি':'80',
     'ninety':'90', 'নব্বই':'90',
-    'hundred':'100', 'একশ':'100'
+
+    'hundred':'100', 'একশ':'100', 'শত':'100',
+    'thousand':'1000', 'হাজার':'1000'
   };
 
-  text = text.replace(/মোহাম্মদ|মুহাম্মাদ|মুহাম্মদ|muhammad|mohammad/gi, 'মুহাম্মদ');
+  // আগে হাজার ও শতের ব্যবহার ঠিক করা
+  const smallNumbers = Object.keys(numbers)
+    .filter(w => numbers[w].length === 1);
 
-  text = text.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+  const numberPattern = smallNumbers
+    .sort((a,b) => b.length-a.length)
+    .map(w => w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))
+    .join('|');
 
-  const words = Object.keys(numbers).sort((a,b) => b.length-a.length);
-  const regex = new RegExp('(^|[\\s,।.!?])(' + words.join('|') + ')(?=$|[\\s,।.!?])', 'gi');
+  const unitPattern = '(?:thousand|হাজার|hundred|একশ|শত)';
 
-  return text.replace(regex, (match, before, word) =>
+  const phraseRegex = new RegExp(
+    '(^|[^\\p{L}\\p{M}])(' + numberPattern +
+    ')\\s+(' + unitPattern + ')(?=$|[^\\p{L}\\p{M}])',
+    'giu'
+  );
+
+  text = text.replace(phraseRegex, (match, before, number, unit) => {
+    const value = numbers[number.toLowerCase()];
+    const multiplier = /thousand|হাজার/i.test(unit) ? 1000 : 100;
+    return before + (Number(value) * multiplier);
+  });
+
+  // একক সংখ্যা ও সংখ্যার শব্দকে ডিজিটে রূপান্তর
+  const words = Object.keys(numbers).sort(
+    (a,b) => b.length-a.length
+  );
+
+  const regex = new RegExp(
+    '(^|[^\\p{L}\\p{M}])(' +
+    words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') +
+    ')(?=$|[^\\p{L}\\p{M}])',
+    'giu'
+  );
+
+  text = text.replace(regex, (match, before, word) =>
     before + numbers[word.toLowerCase()]
   );
-}
-recognition.onresult = e => {
-  let currentText = '';
 
-  for (let i = 0; i < e.results.length; i++) {
-    currentText += e.results[i][0].transcript + ' ';
+  // পাশাপাশি বলা সংখ্যাগুলো একসঙ্গে করা
+  text = text.replace(/(\d+)\s+(\d+)/g, '$1$2');
+
+  return text;
+}
+
+
+// ===============================
+// ভয়েস রেকগনিশন
+// ===============================
+
+let recognition;
+let voiceSessionBase = '';
+
+function startVoice() {
+
+  const Speech =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    alert('Chrome-এ Voice Recognition পাওয়া যাচ্ছে না।');
+    return;
   }
 
-  document.getElementById('voiceText').value =
-    (savedVoiceText + ' ' + currentText).trim();
-};
+  if (!recognition) {
 
-recognition.onerror = e => {
-  document.getElementById('status').innerText = 'সমস্যা: ' + e.error;
-};
+    recognition = new Speech();
 
-recognition.onend = () => {
-  savedVoiceText = document.getElementById('voiceText').value;
-  document.getElementById('status').innerText = 'শোনা বন্ধ হয়েছে।';
-};
+    recognition.lang = 'bn-BD';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = e => {
+
+      let currentText = '';
+
+      for (let i = 0; i < e.results.length; i++) {
+        currentText += e.results[i][0].transcript + ' ';
+      }
+
+      const voiceText = document.getElementById('voiceText');
+
+      voiceText.value = normalizeVoiceText(
+        (voiceSessionBase + ' ' + currentText).trim()
+      );
+    };
+
+    recognition.onerror = e => {
+      document.getElementById('status').innerText =
+        'সমস্যা: ' + e.error;
+    };
+
+    recognition.onend = () => {
+      document.getElementById('status').innerText =
+        'শোনা বন্ধ হয়েছে।';
+    };
+  }
+
+  // প্রতিবার নতুন করে শুরু করার আগে বর্তমান লেখা নেওয়া
+  voiceSessionBase =
+    document.getElementById('voiceText').value.trim();
+
+  try {
+    recognition.start();
+
+    document.getElementById('status').innerText =
+      'শুনছি...';
+
+  } catch(e) {
+    document.getElementById('status').innerText =
+      'মাইক্রোফোন চালু আছে অথবা সমস্যা হয়েছে।';
+  }
 }
 
-try {
-  savedVoiceText = document.getElementById('voiceText').value;
-  recognition.start();
-  document.getElementById('status').innerText = 'শুনছি...';
-} catch(e) {
-  alert(e.message);
-}
-}
 
 function stopVoice() {
-  if (recognition) recognition.stop();
+  if (recognition) {
+    recognition.stop();
+  }
 }
 
+
+// ===============================
+// ভয়েস থেকে তথ্য সাজানো
+// ===============================
+
 function parseVoice() {
+
   const text = document.getElementById('voiceText').value;
 
   const aliases = [
@@ -152,12 +285,18 @@ function parseVoice() {
   ];
 
   const patterns = aliases.flatMap(item =>
-    item.names.map(name => ({key:item.key,name}))
+    item.names.map(name => ({
+      key:item.key,
+      name:name
+    }))
   ).sort((a,b) => b.name.length-a.name.length);
 
-  const regex = new RegExp(patterns.map(x =>
-    x.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
-  ).join('|'),'g');
+  const regex = new RegExp(
+    patterns.map(x =>
+      x.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+    ).join('|'),
+    'g'
+  );
 
   const matches = [...text.matchAll(regex)];
 
@@ -167,20 +306,41 @@ function parseVoice() {
   }
 
   matches.forEach((m,i) => {
+
     const start = m.index + m[0].length;
-    const end = i+1 < matches.length ? matches[i+1].index : text.length;
-    const value = text.slice(start,end).replace(/^[\s:：,।-]+|[\s,।-]+$/g,'');
-    const item = patterns.find(x => x.name === m[0]);
+
+    const end = i+1 < matches.length
+      ? matches[i+1].index
+      : text.length;
+
+    const value = text.slice(start,end).replace(
+      /^[\s:：,।-]+|[\s,।-]+$/g,
+      ''
+    );
+
+    const item = patterns.find(x =>
+      x.name === m[0]
+    );
+
     document.getElementById(item.key).value = value;
   });
 
-  document.getElementById('status').innerText = 'তথ্য সাজানো হয়েছে। যাচাই করো।';
+  document.getElementById('status').innerText =
+    'তথ্য সাজানো হয়েছে। যাচাই করো।';
 }
 
+
+// ===============================
+// Google Sheet-এ জমা
+// ===============================
+
 function submitData() {
+
   const data = {};
+
   fields.forEach(([key]) => {
-    data[key] = document.getElementById(key).value.trim();
+    data[key] =
+      document.getElementById(key).value.trim();
   });
 
   if (!data.name) {
@@ -188,7 +348,8 @@ function submitData() {
     return;
   }
 
-  document.getElementById('status').innerText = 'জমা হচ্ছে...';
+  document.getElementById('status').innerText =
+    'জমা হচ্ছে...';
 
   fetch(SCRIPT_URL, {
     method: 'POST',
@@ -198,15 +359,18 @@ function submitData() {
     },
     body: JSON.stringify(data)
   })
+
   .then(() => {
     document.getElementById('status').innerText =
       'অনুরোধ পাঠানো হয়েছে। Google Sheet-এ যাচাই করুন।';
   })
+
   .catch(err => {
     document.getElementById('status').innerText =
       'সমস্যা: ' + err.message;
   });
 }
+
 </script>
 </body>
 </html>
