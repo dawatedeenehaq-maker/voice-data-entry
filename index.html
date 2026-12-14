@@ -65,6 +65,41 @@ recognition = new Speech();
 recognition.lang = 'bn-BD';
 recognition.continuous = true;
 recognition.interimResults = true;
+function normalizeVoiceText(text) {
+  const numbers = {
+    'zero':'0', 'জিরো':'0', 'শূন্য':'0',
+    'one':'1', 'ওয়ান':'1', 'এক':'1',
+    'two':'2', 'টু':'2', 'দুই':'2',
+    'three':'3', 'থ্রি':'3', 'তিন':'3',
+    'four':'4', 'ফোর':'4', 'চার':'4', 'char':'4',
+    'five':'5', 'ফাইভ':'5', 'পাঁচ':'5', 'পাচ':'5', 'পঞ্চাশ':'50', 'ponchash':'50',
+    'six':'6', 'সিক্স':'6', 'ছয়':'6', 'ছয়':'6',
+    'seven':'7', 'সেভেন':'7', 'সাত':'7',
+    'eight':'8', 'এইট':'8', 'আট':'8',
+    'nine':'9', 'নাইন':'9', 'নয়':'9', 'নয়':'9',
+    'ten':'10', 'দশ':'10',
+    'twenty':'20', 'বিশ':'20',
+    'thirty':'30', 'ত্রিশ':'30',
+    'forty':'40', 'চল্লিশ':'40',
+    'fifty':'50',
+    'sixty':'60', 'ষাট':'60', 'শাট':'60', 'shat':'60',
+    'seventy':'70', 'সত্তর':'70',
+    'eighty':'80', 'আশি':'80',
+    'ninety':'90', 'নব্বই':'90',
+    'hundred':'100', 'একশ':'100'
+  };
+
+  text = text.replace(/মোহাম্মদ|মুহাম্মাদ|মুহাম্মদ|muhammad|mohammad/gi, 'মুহাম্মদ');
+
+  text = text.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+
+  const words = Object.keys(numbers).sort((a,b) => b.length-a.length);
+  const regex = new RegExp('(^|[\\s,।.!?])(' + words.join('|') + ')(?=$|[\\s,।.!?])', 'gi');
+
+  return text.replace(regex, (match, before, word) =>
+    before + numbers[word.toLowerCase()]
+  );
+}
 recognition.onresult = e => {
   let currentText = '';
 
@@ -87,6 +122,7 @@ recognition.onend = () => {
 }
 
 try {
+  savedVoiceText = document.getElementById('voiceText').value;
   recognition.start();
   document.getElementById('status').innerText = 'শুনছি...';
 } catch(e) {
