@@ -11,41 +11,128 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
-  margin:0;padding:25px 15px;
+  margin:0;
+  padding:25px 15px;
   font-family:'Hind Siliguri',sans-serif;
   background:linear-gradient(135deg,#102744,#244c68,#39766e);
-  background-attachment:fixed;min-height:100vh;color:#18344a
+  background-attachment:fixed;
+  min-height:100vh;
+  color:#18344a;
 }
+
 .container{
-  max-width:650px;margin:auto;padding:25px;
+  max-width:650px;
+  margin:auto;
+  padding:25px;
   background:rgba(242,248,250,.96);
   border:1px solid rgba(255,255,255,.35);
   border-radius:18px;
-  box-shadow:0 15px 45px rgba(0,0,0,.22)
+  box-shadow:0 15px 45px rgba(0,0,0,.22);
 }
-h2{text-align:center;color:#173b59;font-size:27px;margin:0 0 22px;font-weight:700}
-label{display:block;margin-top:16px;margin-bottom:4px;font-weight:600;color:#254b63;font-size:17px}
+
+h2{
+  text-align:center;
+  color:#173b59;
+  font-size:27px;
+  margin:0 0 22px;
+  font-weight:700;
+}
+
+label{
+  display:block;
+  margin-top:16px;
+  margin-bottom:4px;
+  font-weight:600;
+  color:#254b63;
+  font-size:17px;
+}
+
 input,textarea{
-  width:100%;padding:12px 14px;margin-top:4px;
-  border:1px solid #c5d7df;border-radius:9px;
-  background:#fff;font-family:'Hind Siliguri',sans-serif;
-  font-size:17px;color:#18344a;outline:none;transition:.2s
-}
-input:focus,textarea:focus{border-color:#3d8c83;box-shadow:0 0 0 3px rgba(61,140,131,.12)}
-textarea{min-height:135px;resize:vertical}
-button{
-  width:100%;padding:12px 15px;margin-top:12px;
-  border:none;border-radius:9px;
+  width:100%;
+  padding:12px 14px;
+  margin-top:4px;
+  border:1px solid #c5d7df;
+  border-radius:9px;
+  background:#fff;
   font-family:'Hind Siliguri',sans-serif;
-  font-size:17px;font-weight:600;cursor:pointer;transition:.2s
+  font-size:17px;
+  color:#18344a;
+  outline:none;
+  transition:.2s;
 }
-button:hover{filter:brightness(.96);transform:translateY(-1px)}
-.voice{background:#dce9f7;color:#194b72;border:1px solid #c3d8eb}
-.stop{background:#d9ebe3;color:#24634e;border:1px solid #bfdfd0}
-.arrange{background:#315e78;color:white}
-.submit{background:linear-gradient(100deg,#173f63,#327a70);color:white;margin-top:22px;padding:14px}
-#status{margin-top:16px;text-align:center;font-size:15px;font-weight:600;color:#28634f}
+
+input:focus,textarea:focus{
+  border-color:#3d8c83;
+  box-shadow:0 0 0 3px rgba(61,140,131,.12);
+}
+
+textarea{
+  min-height:135px;
+  resize:vertical;
+}
+
+button{
+  width:100%;
+  padding:12px 15px;
+  margin-top:12px;
+  border:none;
+  border-radius:9px;
+  font-family:'Hind Siliguri',sans-serif;
+  font-size:17px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.2s;
+}
+
+button:hover{
+  filter:brightness(.96);
+  transform:translateY(-1px);
+}
+
+.voice{
+  background:#dce9f7;
+  color:#194b72;
+  border:1px solid #c3d8eb;
+}
+
+.stop{
+  background:#d9ebe3;
+  color:#24634e;
+  border:1px solid #bfdfd0;
+}
+
+.arrange{
+  background:#315e78;
+  color:white;
+}
+
+.submit{
+  background:linear-gradient(100deg,#173f63,#327a70);
+  color:white;
+  margin-top:22px;
+  padding:14px;
+}
+
+#status{
+  margin-top:16px;
+  text-align:center;
+  font-size:15px;
+  font-weight:600;
+  color:#28634f;
+  overflow-wrap:anywhere;
+}
+
+.site-footer{
+  text-align:center;
+  margin:20px auto 5px;
+  color:rgba(255,255,255,.9);
+  font-size:14px;
+  font-weight:500;
+  letter-spacing:.2px;
+}
+
 @media(max-width:480px){
   body{padding:12px 9px}
   .container{padding:18px 14px}
@@ -55,46 +142,71 @@ button:hover{filter:brightness(.96);transform:translateY(-1px)}
 </head>
 
 <body>
+
 <div class="container">
 
 <h2>ভয়েস ডাটা এন্ট্রি</h2>
 
-<button type="button" class="voice" id="startButton" onclick="startVoice()">🎙️ কথা বলা শুরু</button>
-<button type="button" class="stop" onclick="stopVoice()">কথা বলা বন্ধ</button>
+<button type="button" class="voice" id="startButton">
+🎙️ কথা বলা শুরু
+</button>
+
+<button type="button" class="stop" onclick="stopVoice()">
+কথা বলা বন্ধ
+</button>
 
 <label>কথায় পাওয়া তথ্য</label>
+
 <textarea id="voiceText" placeholder="এখানে তোমার কথা লেখা হবে"></textarea>
 
-<button type="button" class="arrange" onclick="parseVoice()">তথ্য সাজাও</button>
+<button type="button" class="arrange" onclick="parseVoice()">
+তথ্য সাজাও
+</button>
 
 <div id="fields"></div>
 
-<button type="button" class="submit" onclick="submitData()">Google Sheet-এ জমা দাও</button>
+<button type="button" class="submit" onclick="submitData()">
+Google Sheet-এ জমা দাও
+</button>
 
 <p id="status"></p>
+
 </div>
+
+<footer class="site-footer">
+কারিগরি সহযোগিতায় আবদুল্লাহ সামহান
+</footer>
 
 <script>
 
+// =================================
+// GOOGLE SHEET সংযোগ
+// =================================
+
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuTbhSJt961ok0xYb0pEcN1NVoFPJwlnaYZbmAyV4hKjWaBhvjClYjggfaHxjf3IUe6w/exec";
 
+
+// =================================
+// FORM FIELDS
+// =================================
+
 const fields = [
-['name','নাম'],
-['mobile','মোবাইল'],
-['altMobile','সদস্যদের মোবাইল'],
-['father','পিতার নাম'],
-['husband','স্বামীর নাম'],
-['age','বয়স'],
-['occupation','পেশা'],
-['permanentAddress','স্থায়ী ঠিকানা'],
-['currentAddress','বর্তমান ঠিকানা'],
-['reference','মাধ্যম ও মোবাইল নাম্বার'],
-['fee','বাৎসরিক ফি']
+  ['name','নাম'],
+  ['mobile','মোবাইল'],
+  ['altMobile','সদস্যদের মোবাইল'],
+  ['father','পিতার নাম'],
+  ['husband','স্বামীর নাম'],
+  ['age','বয়স'],
+  ['occupation','পেশা'],
+  ['permanentAddress','স্থায়ী ঠিকানা'],
+  ['currentAddress','বর্তমান ঠিকানা'],
+  ['reference','মাধ্যম ও মোবাইল নাম্বার'],
+  ['fee','বাৎসরিক ফি']
 ];
 
 document.getElementById('fields').innerHTML =
 fields.map(([key,label]) =>
-`<label>${label}</label><input id="${key}" placeholder="${label}">`
+  `<label>${label}</label><input id="${key}" placeholder="${label}">`
 ).join('');
 
 
@@ -138,8 +250,9 @@ const numberWords = {
   'thousand':'1000','হাজার':'1000',
 
   'দুইশো':'200','তিনশো':'300',
-  'চারশো':'400','পাঁচশো':'500','ছয়শো':'600',
-  'ছয়শো':'600','সাতশো':'700','আটশো':'800',
+  'চারশো':'400','পাঁচশো':'500',
+  'ছয়শো':'600','ছয়শো':'600',
+  'সাতশো':'700','আটশো':'800',
   'নয়শো':'900','নয়শো':'900',
 
   'এগারোশো':'1100','বারোশো':'1200',
@@ -153,36 +266,11 @@ function escapeRegex(word){
   return word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 }
 
-// হাজার ও শতসহ সংখ্যা হিসাব
-function parseNumberPhrase(phrase){
-
-  const tokens = phrase.toLowerCase().split(/\s+/);
-  let total = 0;
-  let current = 0;
-
-  tokens.forEach(word=>{
-
-    const value = Number(numberWords[word]);
-
-    if(word==='হাজার' || word==='thousand'){
-      total += (current || 1) * 1000;
-      current = 0;
-    }
-    else if(word==='শত' || word==='hundred'){
-      current = (current || 1) * 100;
-    }
-    else{
-      current += value;
-    }
-  });
-
-  return String(total + current);
-}
-
 function normalizeVoiceText(text){
 
   text = text.normalize('NFC');
 
+  // বাংলা ডিজিট ইংরেজি ডিজিটে
   text = text.replace(/[০-৯]/g,d =>
     '০১২৩৪৫৬৭৮৯'.indexOf(d)
   );
@@ -209,40 +297,11 @@ function normalizeVoiceText(text){
     'বার্ষিক ফি'
   );
 
-  // ঢালকা নগর বানান ঠিক করা
-  text = text.replace(/ঢলকা\s*নগর|ঢালকানগর/g,'ঢালকা নগর');
-
-  // সংখ্যা শব্দের তালিকা
+  // সংখ্যার শব্দগুলোকে ডিজিটে রূপান্তর
   const words = Object.keys(numberWords).sort(
     (a,b)=>b.length-a.length
   );
 
-  const token = '(?:' + words.map(escapeRegex).join('|') + ')';
-
-  // আগে হাজার/শতসহ সম্পূর্ণ সংখ্যা হিসাব
-  const compoundRegex = new RegExp(
-    '(^|[^\\p{L}\\p{M}])(' +
-    token + '(?:\\s+' + token + ')*)(?=$|[^\\p{L}\\p{M}])',
-    'giu'
-  );
-
-  text = text.replace(compoundRegex,(match,before,phrase)=>{
-
-    const tokens = phrase.toLowerCase().split(/\s+/);
-
-    const hasScale = tokens.some(word =>
-      word==='হাজার' ||
-      word==='thousand' ||
-      word==='hundred' ||
-      word==='শত'
-    );
-
-    if(!hasScale) return match;
-
-    return before + parseNumberPhrase(phrase);
-  });
-
-  // বাকি একক সংখ্যা শব্দ ডিজিটে রূপান্তর
   const regex = new RegExp(
     '(^|[^\\p{L}\\p{M}])('+
     words.map(escapeRegex).join('|')+
@@ -267,10 +326,9 @@ function normalizeVoiceText(text){
 
 function formatAddress(text){
 
-  text = text.replace(/ঢলকা\s*নগর|ঢালকানগর/g,'ঢালকা নগর');
-
+  // পরিচিত এলাকা ও শহরের নাম
   const places = [
-    'গ্যান্ডারিয়া','গেন্ডারিয়া','ঢালকা নগর',
+    'গ্যান্ডারিয়া','গেন্ডারিয়া','ঢালকা নগর','ঢালকানগর',
     'মালিবাগ','মগবাজার','রামপুরা','খিলগাঁও',
     'গুলশান','বনানী','বাড্ডা','মিরপুর',
     'ধানমন্ডি','মোহাম্মদপুর','উত্তরা',
@@ -282,21 +340,65 @@ function formatAddress(text){
     'নোয়াখালী','চট্টগ্রাম','কুমিল্লা',
     'ফেনী','লক্ষ্মীপুর','কক্সবাজার',
     'সিলেট','রাজশাহী','খুলনা','বরিশাল',
-    'রংপুর','ময়মনসিংহ','ময়মনসিংহ','ঢাকা'
+    'রংপুর','ময়মনসিংহ','ময়মনসিংহ','ঢাকা',
+    'টঙ্গী','কাপাসিয়া','কালীগঞ্জ','শ্রীপুর',
+    'মানিকগঞ্জ','মুন্সিগঞ্জ','ফরিদপুর',
+    'মাদারীপুর','শরীয়তপুর','গোপালগঞ্জ',
+    'টাঙ্গাইল','কিশোরগঞ্জ','নরসিংদী',
+    'জামালপুর','শেরপুর','নেত্রকোনা',
+    'বগুড়া','জয়পুরহাট','নওগাঁ',
+    'নাটোর','পাবনা','সিরাজগঞ্জ','চাঁপাইনবাবগঞ্জ',
+    'যশোর','সাতক্ষীরা','বাগেরহাট','চুয়াডাঙ্গা',
+    'মেহেরপুর','কুষ্টিয়া','ঝিনাইদহ','মাগুরা',
+    'নড়াইল','পিরোজপুর','ঝালকাঠি','পটুয়াখালী',
+    'বরগুনা','ভোলা','বান্দরবান','রাঙামাটি',
+    'খাগড়াছড়ি','ব্রাহ্মণবাড়িয়া','চাঁদপুর',
+    'হবিগঞ্জ','মৌলভীবাজার','সুনামগঞ্জ',
+    'কুড়িগ্রাম','লালমনিরহাট','নীলফামারী',
+    'গাইবান্ধা','ঠাকুরগাঁও','পঞ্চগড়','দিনাজপুর',
+    'দক্ষিণখান','উত্তরখান','খিলক্ষেত','শাহজাহানপুর',
+    'শাহবাগ','রমনা','ক্যান্টনমেন্ট','তেজগাঁও',
+    'বসুন্ধরা','নাখালপাড়া','ফার্মগেট',
+    'পল্টন','মতিঝিল','আরামবাগ','কমলাপুর',
+    'পুরান বাজার','নতুন বাজার','চৌরাস্তা'
   ];
 
   places.sort((a,b)=>b.length-a.length);
 
-  const pattern = new RegExp(
+  const placePattern = new RegExp(
     '(?<!^)(?<![,،])\\s*('+
     places.map(escapeRegex).join('|')+
     ')(?=$|[\\s,،])',
     'g'
   );
 
-  text = text.replace(pattern,', $1');
+  text = text.replace(placePattern,', $1');
+
+  // প্রশাসনিক পরিচয়বাচক শব্দের আগে কমা
+  const markers = [
+    'বিভাগ','জেলা','উপজেলা','থানা',
+    'ইউনিয়ন','ইউনিয়ন','ইউপি',
+    'পৌরসভা','সিটি কর্পোরেশন','সিটি করপোরেশন',
+    'ওয়ার্ড','ওয়ার্ড','গ্রাম','গঞ্জ',
+    'পাড়া','পাড়া','মহল্লা','এলাকা',
+    'রোড','সড়ক','সড়ক','লেন',
+    'বাজার','হাট','ডাকঘর','পোস্ট অফিস'
+  ];
+
+  markers.sort((a,b)=>b.length-a.length);
+
+  const markerPattern = new RegExp(
+    '(?<!^)(?<![,،])\\s*('+
+    markers.map(escapeRegex).join('|')+
+    ')(?=$|[\\s,،])',
+    'g'
+  );
+
+  text = text.replace(markerPattern,', $1');
+
+  // একাধিক কমা ও বাড়তি স্পেস ঠিক করা
   text = text.replace(/\s*,\s*/g,', ');
-  text = text.replace(/,\s*,/g,',');
+  text = text.replace(/,\s*,+/g,',');
   text = text.replace(/^,\s*/,'');
   text = text.replace(/,\s*$/,'');
 
@@ -318,7 +420,50 @@ let voiceSuffix = '';
 
 const voiceText = document.getElementById('voiceText');
 const statusText = document.getElementById('status');
+const startButton = document.getElementById('startButton');
 
+// সর্বশেষ কার্সর ও সিলেকশনের অবস্থান
+let savedSelectionStart = 0;
+let savedSelectionEnd = 0;
+
+function saveSelection(){
+
+  if(document.activeElement === voiceText){
+
+    savedSelectionStart = voiceText.selectionStart;
+    savedSelectionEnd = voiceText.selectionEnd;
+  }
+}
+
+voiceText.addEventListener('click',saveSelection);
+voiceText.addEventListener('keyup',saveSelection);
+voiceText.addEventListener('mouseup',saveSelection);
+voiceText.addEventListener('select',saveSelection);
+voiceText.addEventListener('touchend',saveSelection);
+
+
+// লেখা সম্পাদনা করলে কার্সরের অবস্থান আপডেট
+voiceText.addEventListener('input',()=>{
+
+  const cursor = voiceText.selectionStart;
+
+  savedSelectionStart = cursor;
+  savedSelectionEnd = cursor;
+
+  if(isListening){
+
+    voicePrefix = voiceText.value.substring(0,cursor);
+    voiceSuffix = voiceText.value.substring(cursor);
+
+    restartAfterEdit = true;
+    ignoreResults = true;
+
+    recognition.abort();
+  }
+});
+
+
+// দুই পাশের লেখার সঙ্গে স্পেস ঠিক রাখা
 function addSmartSpaces(prefix,spoken,suffix){
 
   let left = prefix;
@@ -346,19 +491,23 @@ function addSmartSpaces(prefix,spoken,suffix){
   return left + middle + right;
 }
 
-function startRecognitionSession(){
 
-  if(!recognition) return;
+function startRecognitionSession(){
 
   ignoreResults = false;
 
   try{
+
     recognition.start();
+    statusText.innerText = 'শুনছি...';
+
   }catch(e){
+
     statusText.innerText =
-      'মাইক্রোফোন চালু করা যাচ্ছে না। আবার চেষ্টা করো।';
+      'মাইক্রোফোন চালু করা যাচ্ছে না। একটু পরে চেষ্টা করো।';
   }
 }
+
 
 function startVoice(){
 
@@ -367,15 +516,23 @@ function startVoice(){
     window.webkitSpeechRecognition;
 
   if(!Speech){
+
     alert('Chrome-এ Voice Recognition পাওয়া যাচ্ছে না।');
     return;
   }
 
   if(isListening) return;
 
-  // নির্বাচিত লেখার আগে ও পরে লেখা সংরক্ষণ
-  const start = voiceText.selectionStart;
-  const end = voiceText.selectionEnd;
+  // সর্বশেষ সিলেকশন অনুযায়ী লেখা ভাগ করা
+  const start = Math.min(
+    savedSelectionStart,
+    voiceText.value.length
+  );
+
+  const end = Math.min(
+    savedSelectionEnd,
+    voiceText.value.length
+  );
 
   voicePrefix = voiceText.value.substring(0,start);
   voiceSuffix = voiceText.value.substring(end);
@@ -392,6 +549,7 @@ function startVoice(){
     recognition.interimResults = true;
 
     recognition.onstart = ()=>{
+
       isListening = true;
       statusText.innerText = 'শুনছি...';
     };
@@ -403,23 +561,12 @@ function startVoice(){
       let recognizedText = '';
 
       for(let i=0;i<e.results.length;i++){
+
         recognizedText += e.results[i][0].transcript + ' ';
       }
 
       const correctedText =
         normalizeVoiceText(recognizedText.trim());
-
-      const addLeftSpace =
-        voicePrefix &&
-        correctedText &&
-        !/\s$/.test(voicePrefix) &&
-        !/^[\s,।]/.test(correctedText);
-
-      const addRightSpace =
-        correctedText &&
-        voiceSuffix &&
-        !/\s$/.test(correctedText) &&
-        !/^[\s,।]/.test(voiceSuffix);
 
       voiceText.value = addSmartSpaces(
         voicePrefix,
@@ -427,17 +574,18 @@ function startVoice(){
         voiceSuffix
       );
 
-      const cursor =
-        voicePrefix.length +
-        (addLeftSpace ? 1 : 0) +
-        correctedText.length +
-        (addRightSpace ? 1 : 0);
-
-      voiceText.setSelectionRange(
-        Math.min(cursor,voiceText.value.length),
-        Math.min(cursor,voiceText.value.length)
+      // নতুন কথার পরেই কার্সর থাকবে
+      const cursor = Math.min(
+        voiceText.value.length - voiceSuffix.length,
+        voiceText.value.length
       );
+
+      voiceText.setSelectionRange(cursor,cursor);
+
+      savedSelectionStart = cursor;
+      savedSelectionEnd = cursor;
     };
+
 
     recognition.onerror = e=>{
 
@@ -445,6 +593,7 @@ function startVoice(){
 
       statusText.innerText = 'সমস্যা: '+e.error;
     };
+
 
     recognition.onend = ()=>{
 
@@ -463,39 +612,25 @@ function startVoice(){
 
       statusText.innerText = 'শোনা বন্ধ হয়েছে।';
     };
-
-    // হাতে লেখা বা Backspace দিয়ে পরিবর্তন করলে
-    voiceText.addEventListener('input',()=>{
-
-      if(isListening){
-
-        const cursor = voiceText.selectionStart;
-
-        voicePrefix = voiceText.value.substring(0,cursor);
-        voiceSuffix = voiceText.value.substring(cursor);
-
-        restartAfterEdit = true;
-        ignoreResults = true;
-
-        recognition.abort();
-      }
-    });
   }
 
   startRecognitionSession();
 }
 
+
 function stopVoice(){
 
   restartAfterEdit = false;
-  ignoreResults = true;
 
   if(recognition && isListening){
+
     recognition.stop();
-  }else{
-    statusText.innerText = 'শোনা বন্ধ হয়েছে।';
   }
 }
+
+
+// মাইক্রোফোন বাটন
+startButton.addEventListener('click',startVoice);
 
 
 // =================================
@@ -532,6 +667,7 @@ function parseVoice(){
   const matches = [...text.matchAll(regex)];
 
   if(!matches.length){
+
     alert('তথ্যের নামগুলো বলে আবার চেষ্টা করো।');
     return;
   }
@@ -539,6 +675,7 @@ function parseVoice(){
   matches.forEach((m,i)=>{
 
     const start = m.index + m[0].length;
+
     const end = i+1<matches.length
       ? matches[i+1].index
       : text.length;
@@ -553,6 +690,7 @@ function parseVoice(){
       item.key==='permanentAddress' ||
       item.key==='currentAddress'
     ){
+
       value = formatAddress(value);
     }
 
@@ -564,7 +702,7 @@ function parseVoice(){
 
 
 // =================================
-// Google Sheet-এ জমা
+// GOOGLE SHEET-এ জমা
 // =================================
 
 function submitData(){
@@ -572,10 +710,12 @@ function submitData(){
   const data = {};
 
   fields.forEach(([key])=>{
+
     data[key] = document.getElementById(key).value.trim();
   });
 
   if(!data.name){
+
     alert('নাম দেওয়া প্রয়োজন।');
     return;
   }
@@ -590,15 +730,20 @@ function submitData(){
     },
     body:JSON.stringify(data)
   })
+
   .then(()=>{
+
     statusText.innerText =
-      'Oh Mashallah Success! Google Sheet-এ যাচাই করুন।';
+      'তথ্য পাঠানো হয়েছে। Google Sheet-এ যাচাই করুন।';
   })
+
   .catch(err=>{
+
     statusText.innerText = 'সমস্যা: '+err.message;
   });
 }
 
 </script>
+
 </body>
 </html>
