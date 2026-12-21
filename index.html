@@ -59,17 +59,17 @@ button:hover{filter:brightness(.96);transform:translateY(-1px)}
 
 <h2>ভয়েস ডাটা এন্ট্রি</h2>
 
-<button class="voice" id="startButton">🎙️ কথা বলা শুরু</button>
-<button class="stop" onclick="stopVoice()">কথা বলা বন্ধ</button>
+<button type="button" class="voice" id="startButton" onclick="startVoice()">🎙️ কথা বলা শুরু</button>
+<button type="button" class="stop" onclick="stopVoice()">কথা বলা বন্ধ</button>
 
 <label>কথায় পাওয়া তথ্য</label>
 <textarea id="voiceText" placeholder="এখানে তোমার কথা লেখা হবে"></textarea>
 
-<button class="arrange" onclick="parseVoice()">তথ্য সাজাও</button>
+<button type="button" class="arrange" onclick="parseVoice()">তথ্য সাজাও</button>
 
 <div id="fields"></div>
 
-<button class="submit" onclick="submitData()">Google Sheet-এ জমা দাও</button>
+<button type="button" class="submit" onclick="submitData()">Google Sheet-এ জমা দাও</button>
 
 <p id="status"></p>
 </div>
@@ -137,7 +137,7 @@ const numberWords = {
   'hundred':'100','একশ':'100','একশো':'100','শত':'100',
   'thousand':'1000','হাজার':'1000',
 
-  'একশো':'100','দুইশো':'200','তিনশো':'300',
+  'দুইশো':'200','তিনশো':'300',
   'চারশো':'400','পাঁচশো':'500','ছয়শো':'600',
   'ছয়শো':'600','সাতশো':'700','আটশো':'800',
   'নয়শো':'900','নয়শো':'900',
@@ -153,11 +153,36 @@ function escapeRegex(word){
   return word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 }
 
+// হাজার ও শতসহ সংখ্যা হিসাব
+function parseNumberPhrase(phrase){
+
+  const tokens = phrase.toLowerCase().split(/\s+/);
+  let total = 0;
+  let current = 0;
+
+  tokens.forEach(word=>{
+
+    const value = Number(numberWords[word]);
+
+    if(word==='হাজার' || word==='thousand'){
+      total += (current || 1) * 1000;
+      current = 0;
+    }
+    else if(word==='শত' || word==='hundred'){
+      current = (current || 1) * 100;
+    }
+    else{
+      current += value;
+    }
+  });
+
+  return String(total + current);
+}
+
 function normalizeVoiceText(text){
 
   text = text.normalize('NFC');
 
-  // বাংলা ডিজিট ইংরেজি ডিজিটে
   text = text.replace(/[০-৯]/g,d =>
     '০১২৩৪৫৬৭৮৯'.indexOf(d)
   );
@@ -184,11 +209,40 @@ function normalizeVoiceText(text){
     'বার্ষিক ফি'
   );
 
-  // সংখ্যার শব্দগুলোকে ডিজিটে রূপান্তর
+  // ঢালকা নগর বানান ঠিক করা
+  text = text.replace(/ঢলকা\s*নগর|ঢালকানগর/g,'ঢালকা নগর');
+
+  // সংখ্যা শব্দের তালিকা
   const words = Object.keys(numberWords).sort(
     (a,b)=>b.length-a.length
   );
 
+  const token = '(?:' + words.map(escapeRegex).join('|') + ')';
+
+  // আগে হাজার/শতসহ সম্পূর্ণ সংখ্যা হিসাব
+  const compoundRegex = new RegExp(
+    '(^|[^\\p{L}\\p{M}])(' +
+    token + '(?:\\s+' + token + ')*)(?=$|[^\\p{L}\\p{M}])',
+    'giu'
+  );
+
+  text = text.replace(compoundRegex,(match,before,phrase)=>{
+
+    const tokens = phrase.toLowerCase().split(/\s+/);
+
+    const hasScale = tokens.some(word =>
+      word==='হাজার' ||
+      word==='thousand' ||
+      word==='hundred' ||
+      word==='শত'
+    );
+
+    if(!hasScale) return match;
+
+    return before + parseNumberPhrase(phrase);
+  });
+
+  // বাকি একক সংখ্যা শব্দ ডিজিটে রূপান্তর
   const regex = new RegExp(
     '(^|[^\\p{L}\\p{M}])('+
     words.map(escapeRegex).join('|')+
@@ -213,8 +267,10 @@ function normalizeVoiceText(text){
 
 function formatAddress(text){
 
+  text = text.replace(/ঢলকা\s*নগর|ঢালকানগর/g,'ঢালকা নগর');
+
   const places = [
-    'গ্যান্ডারিয়া','গেন্ডারিয়া','ঢালকানগর',
+    'গ্যান্ডারিয়া','গেন্ডারিয়া','ঢালকা নগর',
     'মালিবাগ','মগবাজার','রামপুরা','খিলগাঁও',
     'গুলশান','বনানী','বাড্ডা','মিরপুর',
     'ধানমন্ডি','মোহাম্মদপুর','উত্তরা',
@@ -249,7 +305,7 @@ function formatAddress(text){
 
 
 // =================================
-// ভয়েস রেকগনিশন ও সিলেক্ট রিপ্লেস
+// ভয়েস রেকগনিশন
 // =================================
 
 let recognition = null;
@@ -262,16 +318,13 @@ let voiceSuffix = '';
 
 const voiceText = document.getElementById('voiceText');
 const statusText = document.getElementById('status');
-const startButton = document.getElementById('startButton');
 
-// বাটনে ক্লিক করলে textarea-র selection যেন অক্ষত থাকে
 function addSmartSpaces(prefix,spoken,suffix){
 
   let left = prefix;
   let middle = spoken;
   let right = suffix;
 
-  // আগে লেখা থাকলে নতুন কথার আগে স্পেস
   if(
     left &&
     middle &&
@@ -281,7 +334,6 @@ function addSmartSpaces(prefix,spoken,suffix){
     left += ' ';
   }
 
-  // নতুন কথার পরে আগের লেখা থাকলে স্পেস
   if(
     middle &&
     right &&
@@ -296,14 +348,15 @@ function addSmartSpaces(prefix,spoken,suffix){
 
 function startRecognitionSession(){
 
+  if(!recognition) return;
+
   ignoreResults = false;
 
   try{
     recognition.start();
-    statusText.innerText = 'শুনছি...';
   }catch(e){
     statusText.innerText =
-      'মাইক্রোফোন চালু করা যাচ্ছে না। একটু পরে চেষ্টা করো।';
+      'মাইক্রোফোন চালু করা যাচ্ছে না। আবার চেষ্টা করো।';
   }
 }
 
@@ -320,7 +373,7 @@ function startVoice(){
 
   if(isListening) return;
 
-  // নির্বাচিত অংশের আগে ও পরে লেখা সংরক্ষণ
+  // নির্বাচিত লেখার আগে ও পরে লেখা সংরক্ষণ
   const start = voiceText.selectionStart;
   const end = voiceText.selectionEnd;
 
@@ -340,6 +393,7 @@ function startVoice(){
 
     recognition.onstart = ()=>{
       isListening = true;
+      statusText.innerText = 'শুনছি...';
     };
 
     recognition.onresult = e=>{
@@ -355,6 +409,18 @@ function startVoice(){
       const correctedText =
         normalizeVoiceText(recognizedText.trim());
 
+      const addLeftSpace =
+        voicePrefix &&
+        correctedText &&
+        !/\s$/.test(voicePrefix) &&
+        !/^[\s,।]/.test(correctedText);
+
+      const addRightSpace =
+        correctedText &&
+        voiceSuffix &&
+        !/\s$/.test(correctedText) &&
+        !/^[\s,।]/.test(voiceSuffix);
+
       voiceText.value = addSmartSpaces(
         voicePrefix,
         correctedText,
@@ -362,8 +428,10 @@ function startVoice(){
       );
 
       const cursor =
-        voicePrefix.length + correctedText.length + 
-        (voicePrefix && correctedText ? 1 : 0);
+        voicePrefix.length +
+        (addLeftSpace ? 1 : 0) +
+        correctedText.length +
+        (addRightSpace ? 1 : 0);
 
       voiceText.setSelectionRange(
         Math.min(cursor,voiceText.value.length),
@@ -396,7 +464,7 @@ function startVoice(){
       statusText.innerText = 'শোনা বন্ধ হয়েছে।';
     };
 
-    // হাতে লেখা বা ব্যাকস্পেস দিয়ে পরিবর্তন করলে
+    // হাতে লেখা বা Backspace দিয়ে পরিবর্তন করলে
     voiceText.addEventListener('input',()=>{
 
       if(isListening){
@@ -420,9 +488,12 @@ function startVoice(){
 function stopVoice(){
 
   restartAfterEdit = false;
+  ignoreResults = true;
 
   if(recognition && isListening){
     recognition.stop();
+  }else{
+    statusText.innerText = 'শোনা বন্ধ হয়েছে।';
   }
 }
 
@@ -527,7 +598,7 @@ function submitData(){
     statusText.innerText = 'সমস্যা: '+err.message;
   });
 }
- startButton.addEventListener('click', startVoice);  
+
 </script>
 </body>
 </html>
