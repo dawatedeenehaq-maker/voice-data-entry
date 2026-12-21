@@ -214,7 +214,7 @@ function normalizeVoiceText(text){
 function formatAddress(text){
 
   const places = [
-    'গ্যান্ডারিয়া','গেন্ডারিয়া','ধলকানগর',
+    'গ্যান্ডারিয়া','গেন্ডারিয়া','ঢালকানগর',
     'মালিবাগ','মগবাজার','রামপুরা','খিলগাঁও',
     'গুলশান','বনানী','বাড্ডা','মিরপুর',
     'ধানমন্ডি','মোহাম্মদপুর','উত্তরা',
@@ -265,10 +265,6 @@ const statusText = document.getElementById('status');
 const startButton = document.getElementById('startButton');
 
 // বাটনে ক্লিক করলে textarea-র selection যেন অক্ষত থাকে
-startButton.addEventListener('mousedown',e=>{
-  e.preventDefault();
-});
-
 function addSmartSpaces(prefix,spoken,suffix){
 
   let left = prefix;
