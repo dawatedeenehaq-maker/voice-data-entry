@@ -147,7 +147,7 @@ button:hover{
 
 <h2>ভয়েস ডাটা এন্ট্রি</h2>
 
-<button type="button" class="voice" id="startButton">
+<button type="button" class="voice" id="startButton" onclick="startVoice()">
 🎙️ কথা বলা শুরু
 </button>
 
@@ -176,7 +176,6 @@ Google Sheet-এ জমা দাও
 <footer class="site-footer">
 কারিগরি সহযোগিতায় আবদুল্লাহ সামহান
 </footer>
-
 
 <script>
 
@@ -271,12 +270,10 @@ function normalizeVoiceText(text){
 
   text = text.normalize('NFC');
 
-  // বাংলা ডিজিট ইংরেজি ডিজিটে
   text = text.replace(/[০-৯]/g,d =>
     '০১২৩৪৫৬৭৮৯'.indexOf(d)
   );
 
-  // মুহাম্মদের বানান
   text = text.replace(
     /মোহাম্মদ|মোহাম্মাদ|মুহাম্মাদ|মুহাম্মদ|মহম্মদ|মুহম্মদ|muhammad|mohammad|mohammed/gi,
     'মুহাম্মদ'
@@ -287,7 +284,6 @@ function normalizeVoiceText(text){
     '$1মুহাম্মদ'
   );
 
-  // বাৎসরিক ফি-র ভুল উচ্চারণ
   text = text.replace(
     /বাৎসরিক\s*(?:ফ্রি|ফ্রী|সি|ফি|শি|ছী)/gi,
     'বাৎসরিক ফি'
@@ -298,7 +294,6 @@ function normalizeVoiceText(text){
     'বার্ষিক ফি'
   );
 
-  // সংখ্যার শব্দগুলোকে ডিজিটে রূপান্তর
   const words = Object.keys(numberWords).sort(
     (a,b)=>b.length-a.length
   );
@@ -314,7 +309,6 @@ function normalizeVoiceText(text){
     before + numberWords[word.toLowerCase()]
   );
 
-  // পাশাপাশি বলা ডিজিট একসঙ্গে
   text = text.replace(/(\d+)\s+(\d+)/g,'$1$2');
 
   return text;
@@ -339,10 +333,9 @@ function formatAddress(text){
     'কেরানীগঞ্জ','সাভার','আশুলিয়া','আশুলিয়া',
     'নারায়ণগঞ্জ','নারায়ণগঞ্জ',
     'গাজীপুর','নোয়াখালী','নোয়াখালী',
-    'চট্টগ্রাম','চাটগাঁ','কুমিল্লা',
-    'ফেনী','লক্ষ্মীপুর','কক্সবাজার',
-    'সিলেট','রাজশাহী','খুলনা','বরিশাল',
-    'রংপুর','ময়মনসিংহ','ময়মনসিংহ',
+    'চট্টগ্রাম','কুমিল্লা','ফেনী','লক্ষ্মীপুর',
+    'কক্সবাজার','সিলেট','রাজশাহী','খুলনা',
+    'বরিশাল','রংপুর','ময়মনসিংহ','ময়মনসিংহ',
     'ঢাকা','টঙ্গী','কাপাসিয়া','কালীগঞ্জ',
     'শ্রীপুর','মানিকগঞ্জ','মুন্সিগঞ্জ',
     'ফরিদপুর','মাদারীপুর','শরীয়তপুর',
@@ -373,7 +366,7 @@ function formatAddress(text){
 
   places.sort((a,b)=>b.length-a.length);
 
-  // সম্পূর্ণ শব্দ মিললেই কমা বসবে
+  // সম্পূর্ণ নাম না মিললে কমা বসবে না
   const placePattern = new RegExp(
     '(?<![\\p{L}\\p{M}])('+
     places.map(escapeRegex).join('|')+
@@ -383,7 +376,6 @@ function formatAddress(text){
 
   text = text.replace(placePattern,', $1');
 
-  // ঠিকানার পরিচয়বাচক শব্দ
   const markers = [
     'সিটি কর্পোরেশন','সিটি করপোরেশন',
     'পৌরসভা','ইউনিয়ন','ইউনিয়ন',
@@ -406,7 +398,6 @@ function formatAddress(text){
 
   text = text.replace(markerPattern,', $1');
 
-  // কমা ও স্পেস ঠিক করা
   text = text.replace(/\s*,\s*/g,', ');
   text = text.replace(/,\s*,+/g,',');
   text = text.replace(/^,\s*/,'');
@@ -417,7 +408,7 @@ function formatAddress(text){
 
 
 // =================================
-// ভয়েস রেকগনিশন
+// ভয়েস ও কার্সর ব্যবস্থাপনা
 // =================================
 
 let recognition = null;
@@ -430,15 +421,12 @@ let voiceSuffix = '';
 
 const voiceText = document.getElementById('voiceText');
 const statusText = document.getElementById('status');
-const startButton = document.getElementById('startButton');
 
-
-// সর্বশেষ কার্সর ও সিলেকশনের অবস্থান
 let savedSelectionStart = 0;
 let savedSelectionEnd = 0;
 
 
-// কার্সর বা সিলেকশন সংরক্ষণ
+// কার্সর ও সিলেকশন সংরক্ষণ
 function saveSelection(){
 
   savedSelectionStart = voiceText.selectionStart;
@@ -451,8 +439,11 @@ voiceText.addEventListener('mouseup',saveSelection);
 voiceText.addEventListener('select',saveSelection);
 voiceText.addEventListener('touchend',saveSelection);
 
+// textarea থেকে বের হওয়ার আগেও অবস্থান সংরক্ষণ
+voiceText.addEventListener('blur',saveSelection);
 
-// লেখা সম্পাদনা করলে নতুন অবস্থান সংরক্ষণ
+
+// হাতে সম্পাদনা করলে নতুন অবস্থান মনে রাখা
 voiceText.addEventListener('input',()=>{
 
   const cursor = voiceText.selectionStart;
@@ -473,12 +464,7 @@ voiceText.addEventListener('input',()=>{
 });
 
 
-// মাইক্রোফোন বাটনে চাপ দেওয়ার আগেই selection সংরক্ষণ
-startButton.addEventListener('pointerdown',saveSelection);
-startButton.addEventListener('mousedown',saveSelection);
-
-
-// ভয়েসের আগে ও পরে স্পেস ঠিক করা
+// স্পেস ঠিক রাখা
 function addSmartSpaces(prefix,spoken,suffix){
 
   let left = prefix;
@@ -522,7 +508,7 @@ function startRecognitionSession(){
   }catch(e){
 
     statusText.innerText =
-      'মাইক্রোফোন চালু করা যাচ্ছে না। একটু পরে চেষ্টা করো।';
+      'মাইক্রোফোন চালু হয়নি। আবার চেষ্টা করো।';
   }
 }
 
@@ -535,13 +521,17 @@ function startVoice(){
 
   if(!Speech){
 
-    alert('Chrome-এ Voice Recognition পাওয়া যাচ্ছে না।');
+    alert('এই ব্রাউজারে Voice Recognition পাওয়া যাচ্ছে না। Chrome ব্যবহার করো।');
     return;
   }
 
   if(isListening) return;
 
-  // সর্বশেষ সিলেকশন ব্যবহার
+  // textarea এখনো ফোকাসে থাকলে সরাসরি বর্তমান selection নাও
+  if(document.activeElement === voiceText){
+    saveSelection();
+  }
+
   const start = Math.min(
     savedSelectionStart,
     voiceText.value.length
@@ -572,7 +562,6 @@ function startVoice(){
       statusText.innerText = 'শুনছি...';
     };
 
-
     recognition.onresult = e=>{
 
       if(ignoreResults) return;
@@ -580,14 +569,12 @@ function startVoice(){
       let recognizedText = '';
 
       for(let i=0;i<e.results.length;i++){
-
         recognizedText += e.results[i][0].transcript + ' ';
       }
 
       const correctedText =
         normalizeVoiceText(recognizedText.trim());
 
-      // নির্বাচিত অংশ বাদ দিয়ে নতুন কথা বসানো
       const result = addSmartSpaces(
         voicePrefix,
         correctedText,
@@ -596,7 +583,6 @@ function startVoice(){
 
       voiceText.value = result.text;
 
-      // নতুন কথার ঠিক পরেই কার্সর
       voiceText.setSelectionRange(
         result.cursor,
         result.cursor
@@ -606,14 +592,16 @@ function startVoice(){
       savedSelectionEnd = result.cursor;
     };
 
-
     recognition.onerror = e=>{
 
       if(e.error==='aborted') return;
 
-      statusText.innerText = 'সমস্যা: '+e.error;
+      if(e.error==='not-allowed'){
+        statusText.innerText = 'মাইক্রোফোন ব্যবহারের অনুমতি দাও।';
+      }else{
+        statusText.innerText = 'সমস্যা: '+e.error;
+      }
     };
-
 
     recognition.onend = ()=>{
 
@@ -641,9 +629,9 @@ function startVoice(){
 function stopVoice(){
 
   restartAfterEdit = false;
+  ignoreResults = true;
 
   if(recognition && isListening){
-
     recognition.stop();
   }
 }
@@ -706,7 +694,6 @@ function parseVoice(){
       item.key==='permanentAddress' ||
       item.key==='currentAddress'
     ){
-
       value = formatAddress(value);
     }
 
@@ -726,12 +713,10 @@ function submitData(){
   const data = {};
 
   fields.forEach(([key])=>{
-
     data[key] = document.getElementById(key).value.trim();
   });
 
   if(!data.name){
-
     alert('নাম দেওয়া প্রয়োজন।');
     return;
   }
