@@ -177,10 +177,11 @@ Google Sheet-এ জমা দাও
 কারিগরি সহযোগিতায় আবদুল্লাহ সামহান
 </footer>
 
+
 <script>
 
 // =================================
-// GOOGLE SHEET সংযোগ
+// GOOGLE SHEET
 // =================================
 
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuTbhSJt961ok0xYb0pEcN1NVoFPJwlnaYZbmAyV4hKjWaBhvjClYjggfaHxjf3IUe6w/exec";
@@ -326,77 +327,86 @@ function normalizeVoiceText(text){
 
 function formatAddress(text){
 
-  // পরিচিত এলাকা ও শহরের নাম
   const places = [
-    'গ্যান্ডারিয়া','গেন্ডারিয়া','ঢালকা নগর','ঢালকানগর',
+    'গ্যান্ডারিয়া','গেন্ডারিয়া',
+    'ঢালকা নগর','ঢালকানগর',
     'মালিবাগ','মগবাজার','রামপুরা','খিলগাঁও',
     'গুলশান','বনানী','বাড্ডা','মিরপুর',
     'ধানমন্ডি','মোহাম্মদপুর','উত্তরা',
-    'যাত্রাবাড়ী','যাত্রাবাড়ী','সায়েদাবাদ',
-    'সায়েদাবাদ','ওয়ারী','ওয়ারী','লালবাগ',
-    'পুরান ঢাকা','কেরানীগঞ্জ','সাভার',
-    'আশুলিয়া','আশুলিয়া','নারায়ণগঞ্জ',
-    'নারায়ণগঞ্জ','গাজীপুর','নোয়াখালী',
-    'নোয়াখালী','চট্টগ্রাম','কুমিল্লা',
+    'যাত্রাবাড়ী','যাত্রাবাড়ী',
+    'সায়েদাবাদ','সায়েদাবাদ',
+    'ওয়ারী','ওয়ারী','লালবাগ','পুরান ঢাকা',
+    'কেরানীগঞ্জ','সাভার','আশুলিয়া','আশুলিয়া',
+    'নারায়ণগঞ্জ','নারায়ণগঞ্জ',
+    'গাজীপুর','নোয়াখালী','নোয়াখালী',
+    'চট্টগ্রাম','চাটগাঁ','কুমিল্লা',
     'ফেনী','লক্ষ্মীপুর','কক্সবাজার',
     'সিলেট','রাজশাহী','খুলনা','বরিশাল',
-    'রংপুর','ময়মনসিংহ','ময়মনসিংহ','ঢাকা',
-    'টঙ্গী','কাপাসিয়া','কালীগঞ্জ','শ্রীপুর',
-    'মানিকগঞ্জ','মুন্সিগঞ্জ','ফরিদপুর',
-    'মাদারীপুর','শরীয়তপুর','গোপালগঞ্জ',
-    'টাঙ্গাইল','কিশোরগঞ্জ','নরসিংদী',
-    'জামালপুর','শেরপুর','নেত্রকোনা',
-    'বগুড়া','জয়পুরহাট','নওগাঁ',
-    'নাটোর','পাবনা','সিরাজগঞ্জ','চাঁপাইনবাবগঞ্জ',
-    'যশোর','সাতক্ষীরা','বাগেরহাট','চুয়াডাঙ্গা',
-    'মেহেরপুর','কুষ্টিয়া','ঝিনাইদহ','মাগুরা',
-    'নড়াইল','পিরোজপুর','ঝালকাঠি','পটুয়াখালী',
-    'বরগুনা','ভোলা','বান্দরবান','রাঙামাটি',
-    'খাগড়াছড়ি','ব্রাহ্মণবাড়িয়া','চাঁদপুর',
-    'হবিগঞ্জ','মৌলভীবাজার','সুনামগঞ্জ',
-    'কুড়িগ্রাম','লালমনিরহাট','নীলফামারী',
-    'গাইবান্ধা','ঠাকুরগাঁও','পঞ্চগড়','দিনাজপুর',
-    'দক্ষিণখান','উত্তরখান','খিলক্ষেত','শাহজাহানপুর',
-    'শাহবাগ','রমনা','ক্যান্টনমেন্ট','তেজগাঁও',
-    'বসুন্ধরা','নাখালপাড়া','ফার্মগেট',
-    'পল্টন','মতিঝিল','আরামবাগ','কমলাপুর',
+    'রংপুর','ময়মনসিংহ','ময়মনসিংহ',
+    'ঢাকা','টঙ্গী','কাপাসিয়া','কালীগঞ্জ',
+    'শ্রীপুর','মানিকগঞ্জ','মুন্সিগঞ্জ',
+    'ফরিদপুর','মাদারীপুর','শরীয়তপুর',
+    'গোপালগঞ্জ','টাঙ্গাইল','কিশোরগঞ্জ',
+    'নরসিংদী','জামালপুর','শেরপুর','নেত্রকোনা',
+    'বগুড়া','বগুড়া','জয়পুরহাট','জয়পুরহাট',
+    'নওগাঁ','নাটোর','পাবনা','সিরাজগঞ্জ',
+    'চাঁপাইনবাবগঞ্জ','যশোর','সাতক্ষীরা',
+    'বাগেরহাট','চুয়াডাঙ্গা','চুয়াডাঙ্গা',
+    'মেহেরপুর','কুষ্টিয়া','কুষ্টিয়া',
+    'ঝিনাইদহ','মাগুরা','নড়াইল','নড়াইল',
+    'পিরোজপুর','ঝালকাঠি','পটুয়াখালী',
+    'পটুয়াখালী','বরগুনা','ভোলা',
+    'বান্দরবান','রাঙামাটি','খাগড়াছড়ি',
+    'খাগড়াছড়ি','ব্রাহ্মণবাড়িয়া',
+    'ব্রাহ্মণবাড়িয়া','চাঁদপুর','হবিগঞ্জ',
+    'মৌলভীবাজার','সুনামগঞ্জ','কুড়িগ্রাম',
+    'কুড়িগ্রাম','লালমনিরহাট','নীলফামারী',
+    'গাইবান্ধা','ঠাকুরগাঁও','পঞ্চগড়',
+    'পঞ্চগড়','দিনাজপুর',
+    'দক্ষিণখান','উত্তরখান','খিলক্ষেত',
+    'শাহজাহানপুর','শাহবাগ','রমনা',
+    'ক্যান্টনমেন্ট','তেজগাঁও','বসুন্ধরা',
+    'নাখালপাড়া','ফার্মগেট','পল্টন',
+    'মতিঝিল','আরামবাগ','কমলাপুর',
     'পুরান বাজার','নতুন বাজার','চৌরাস্তা'
   ];
 
   places.sort((a,b)=>b.length-a.length);
 
+  // সম্পূর্ণ শব্দ মিললেই কমা বসবে
   const placePattern = new RegExp(
-    '(?<!^)(?<![,،])\\s*('+
+    '(?<![\\p{L}\\p{M}])('+
     places.map(escapeRegex).join('|')+
-    ')(?=$|[\\s,،])',
-    'g'
+    ')(?![\\p{L}\\p{M}])',
+    'giu'
   );
 
   text = text.replace(placePattern,', $1');
 
-  // প্রশাসনিক পরিচয়বাচক শব্দের আগে কমা
+  // ঠিকানার পরিচয়বাচক শব্দ
   const markers = [
-    'বিভাগ','জেলা','উপজেলা','থানা',
-    'ইউনিয়ন','ইউনিয়ন','ইউপি',
-    'পৌরসভা','সিটি কর্পোরেশন','সিটি করপোরেশন',
-    'ওয়ার্ড','ওয়ার্ড','গ্রাম','গঞ্জ',
+    'সিটি কর্পোরেশন','সিটি করপোরেশন',
+    'পৌরসভা','ইউনিয়ন','ইউনিয়ন',
+    'উপজেলা','বিভাগ','জেলা','থানা',
+    'ওয়ার্ড','ওয়ার্ড','ইউপি',
     'পাড়া','পাড়া','মহল্লা','এলাকা',
-    'রোড','সড়ক','সড়ক','লেন',
-    'বাজার','হাট','ডাকঘর','পোস্ট অফিস'
+    'গ্রাম','রোড','সড়ক','সড়ক',
+    'লেন','বাজার','হাট','ডাকঘর',
+    'পোস্ট অফিস'
   ];
 
   markers.sort((a,b)=>b.length-a.length);
 
   const markerPattern = new RegExp(
-    '(?<!^)(?<![,،])\\s*('+
+    '(?<![\\p{L}\\p{M}])('+
     markers.map(escapeRegex).join('|')+
-    ')(?=$|[\\s,،])',
-    'g'
+    ')(?![\\p{L}\\p{M}])',
+    'giu'
   );
 
   text = text.replace(markerPattern,', $1');
 
-  // একাধিক কমা ও বাড়তি স্পেস ঠিক করা
+  // কমা ও স্পেস ঠিক করা
   text = text.replace(/\s*,\s*/g,', ');
   text = text.replace(/,\s*,+/g,',');
   text = text.replace(/^,\s*/,'');
@@ -422,17 +432,17 @@ const voiceText = document.getElementById('voiceText');
 const statusText = document.getElementById('status');
 const startButton = document.getElementById('startButton');
 
+
 // সর্বশেষ কার্সর ও সিলেকশনের অবস্থান
 let savedSelectionStart = 0;
 let savedSelectionEnd = 0;
 
+
+// কার্সর বা সিলেকশন সংরক্ষণ
 function saveSelection(){
 
-  if(document.activeElement === voiceText){
-
-    savedSelectionStart = voiceText.selectionStart;
-    savedSelectionEnd = voiceText.selectionEnd;
-  }
+  savedSelectionStart = voiceText.selectionStart;
+  savedSelectionEnd = voiceText.selectionEnd;
 }
 
 voiceText.addEventListener('click',saveSelection);
@@ -442,7 +452,7 @@ voiceText.addEventListener('select',saveSelection);
 voiceText.addEventListener('touchend',saveSelection);
 
 
-// লেখা সম্পাদনা করলে কার্সরের অবস্থান আপডেট
+// লেখা সম্পাদনা করলে নতুন অবস্থান সংরক্ষণ
 voiceText.addEventListener('input',()=>{
 
   const cursor = voiceText.selectionStart;
@@ -463,7 +473,12 @@ voiceText.addEventListener('input',()=>{
 });
 
 
-// দুই পাশের লেখার সঙ্গে স্পেস ঠিক রাখা
+// মাইক্রোফোন বাটনে চাপ দেওয়ার আগেই selection সংরক্ষণ
+startButton.addEventListener('pointerdown',saveSelection);
+startButton.addEventListener('mousedown',saveSelection);
+
+
+// ভয়েসের আগে ও পরে স্পেস ঠিক করা
 function addSmartSpaces(prefix,spoken,suffix){
 
   let left = prefix;
@@ -488,7 +503,10 @@ function addSmartSpaces(prefix,spoken,suffix){
     middle += ' ';
   }
 
-  return left + middle + right;
+  return {
+    text:left+middle+right,
+    cursor:left.length+middle.length
+  };
 }
 
 
@@ -523,7 +541,7 @@ function startVoice(){
 
   if(isListening) return;
 
-  // সর্বশেষ সিলেকশন অনুযায়ী লেখা ভাগ করা
+  // সর্বশেষ সিলেকশন ব্যবহার
   const start = Math.min(
     savedSelectionStart,
     voiceText.value.length
@@ -554,6 +572,7 @@ function startVoice(){
       statusText.innerText = 'শুনছি...';
     };
 
+
     recognition.onresult = e=>{
 
       if(ignoreResults) return;
@@ -568,22 +587,23 @@ function startVoice(){
       const correctedText =
         normalizeVoiceText(recognizedText.trim());
 
-      voiceText.value = addSmartSpaces(
+      // নির্বাচিত অংশ বাদ দিয়ে নতুন কথা বসানো
+      const result = addSmartSpaces(
         voicePrefix,
         correctedText,
         voiceSuffix
       );
 
-      // নতুন কথার পরেই কার্সর থাকবে
-      const cursor = Math.min(
-        voiceText.value.length - voiceSuffix.length,
-        voiceText.value.length
+      voiceText.value = result.text;
+
+      // নতুন কথার ঠিক পরেই কার্সর
+      voiceText.setSelectionRange(
+        result.cursor,
+        result.cursor
       );
 
-      voiceText.setSelectionRange(cursor,cursor);
-
-      savedSelectionStart = cursor;
-      savedSelectionEnd = cursor;
+      savedSelectionStart = result.cursor;
+      savedSelectionEnd = result.cursor;
     };
 
 
@@ -627,10 +647,6 @@ function stopVoice(){
     recognition.stop();
   }
 }
-
-
-// মাইক্রোফোন বাটন
-startButton.addEventListener('click',startVoice);
 
 
 // =================================
@@ -734,7 +750,7 @@ function submitData(){
   .then(()=>{
 
     statusText.innerText =
-      'তথ্য পাঠানো হয়েছে। Google Sheet-এ যাচাই করুন।';
+      'ও মাশাআল্লাহ! সাকসেস! Google Sheet-এ যাচাই করুন।';
   })
 
   .catch(err=>{
